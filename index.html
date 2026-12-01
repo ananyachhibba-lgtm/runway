@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Runway: working prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500..800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--tar:#10141A;--tar2:#1A2029;--paper:#F4F0E6;--sand:#E8E2D2;--amber:#FFB000;--teal:#1FB89A;--coral:#FF6A4D;--mute:#5C6470}
+*{box-sizing:border-box;margin:0}
+body{background:var(--tar);color:var(--paper);font-family:'DM Sans',Arial,sans-serif;min-height:100vh;display:flex;gap:48px;justify-content:center;align-items:flex-start;padding:32px 20px;flex-wrap:wrap}
+h1,h2,h3,.disp{font-family:'Bricolage Grotesque',Arial,sans-serif;letter-spacing:-.02em}
+.side{width:380px;max-width:100%}
+.side h1{font-size:44px;font-weight:800;line-height:1}
+.side p{color:#A9B1BD;font-size:15px;line-height:1.5;margin:10px 0}
+.panel{background:var(--tar2);border-radius:18px;padding:18px;margin-top:16px}
+.panel h3{font-size:18px;margin-bottom:10px;color:var(--amber)}
+.panel label{display:block;font-size:13px;color:#A9B1BD;margin:12px 0 4px}
+.panel input[type=range]{width:100%;accent-color:var(--amber)}
+.panel .val{float:right;color:var(--paper);font-weight:700}
+.pre{display:flex;gap:8px;flex-wrap:wrap}
+.pb{background:transparent;color:var(--paper);border:1.5px solid #3a4452;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.pb:hover{border-color:var(--amber)}
+.tog{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:12px;cursor:pointer}
+.tog input{accent-color:var(--amber);width:18px;height:18px}
+/* phone */
+.phone{width:390px;max-width:100%;height:800px;background:var(--paper);color:var(--tar);border-radius:48px;border:10px solid #2A323E;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.top{padding:22px 24px 6px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-family:'Bricolage Grotesque';font-weight:800;font-size:22px}
+.asof{font-size:12px;color:var(--mute)}
+.screen{flex:1;overflow-y:auto;padding:6px 24px 20px}
+.nav{display:flex;border-top:1.5px solid var(--sand);background:var(--paper)}
+.nav button{flex:1;padding:12px 0 14px;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer}
+.nav button.on{color:var(--tar);box-shadow:inset 0 3px 0 var(--amber)}
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--mute)}
+.big{font-family:'Bricolage Grotesque';font-weight:800;letter-spacing:-.04em;line-height:1}
+.card{background:var(--sand);border-radius:20px;padding:16px;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{height:16px;border-radius:8px;background:var(--sand);overflow:hidden;position:relative;margin-top:10px}
+.bar>i{display:block;height:100%;border-radius:8px;background:var(--amber);transition:width .6s}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--tar);color:var(--paper)}
+.chip.c{background:var(--coral);color:var(--tar)}.chip.t{background:var(--teal);color:var(--tar)}.chip.a{background:var(--amber);color:var(--tar)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;background:var(--tar);color:var(--paper);margin-top:10px;text-align:center}
+.btn.o{background:transparent;color:var(--tar);border:2px solid var(--tar)}
+.btn.a{background:var(--amber);color:var(--tar)}
+.btn.s{padding:9px 14px;font-size:14px;display:inline-block;width:auto;margin:0}
+.t{font-size:14px;line-height:1.4}.m{color:var(--mute)}
+h2{font-size:26px;font-weight:800;margin:10px 0 4px}
+input.f,select.f{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--sand);background:#fff;font:inherit;font-size:16px;margin-top:4px}
+.lab{font-size:12px;font-weight:700;color:var(--mute);margin-top:12px;letter-spacing:.06em;text-transform:uppercase}
+.qrs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.qr{background:#fff;border:2px solid var(--sand);border-radius:12px;padding:8px 12px;font-size:13px;cursor:pointer;font:inherit;font-size:13px}
+.qr:hover{border-color:var(--amber)}
+.scan{height:150px;border-radius:18px;background:var(--tar);position:relative;overflow:hidden;margin-top:10px;display:flex;align-items:center;justify-content:center;color:#A9B1BD;font-size:14px;cursor:pointer}
+.scan b{position:absolute;left:0;right:0;height:3px;background:var(--amber);animation:sc 1.6s linear infinite}
+@keyframes sc{from{top:0}to{top:100%}}
+.big-pay{font-size:64px}
+.lg{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;color:#fff;font-weight:800;font-size:13px;margin-right:8px;vertical-align:middle;font-family:'Bricolage Grotesque'}
+.qr.app{display:inline-flex;align-items:center}
+.win{background:var(--teal);border-radius:24px;padding:22px;margin-top:10px;animation:up .4s}
+.upi{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;padding:60px 28px;color:#fff}
+.hr{border:0;border-top:1.5px solid rgba(16,20,26,.15);margin:12px 0}
+.li{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1.5px solid var(--sand);font-size:14px}
+.toast{position:absolute;left:24px;right:24px;bottom:80px;background:var(--tar);color:var(--paper);padding:12px 16px;border-radius:14px;font-size:14px;z-index:9;animation:up .3s}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1.5px solid var(--sand);font-size:15px}
+.sw input{width:20px;height:20px;accent-color:var(--tar)}
+</style></head><body>
+<div class="side">
+<h1>Runway</h1>
+<p>Working prototype for the Product Management Challenge. Everything runs in this page: no real bank, no real payment. The rules are the ones in the deck.</p>
+<div class="panel"><h3>Try it in 30 seconds</h3>
+<p style="margin:0">1. Open <b>Check</b>, tap a sample QR (try Swiggy, then Rent).<br>2. Read the card, then pay or skip.<br>3. See Today and Week change.</p></div>
+<div class="panel"><h3>Demo controls</h3>
+<label>Days to payday <span class="val" id="vd"></span></label><input type="range" id="days" min="1" max="30">
+<label>Spent so far this cycle <span class="val" id="vs"></span></label><input type="range" id="spent" min="0" max="28000" step="100">
+<label>Your usual daily spend <span class="val" id="vu"></span></label><input type="range" id="usual" min="400" max="2000" step="50">
+<label class="tog"><input type="checkbox" id="behind"> Goa goal is behind schedule</label>
+<div class="pre" style="margin-top:14px"><button class="pb" id="p1">Pitch scenario (₹930/day)</button><button class="pb" id="p2">Month-end squeeze</button></div></div>
+<div class="panel"><h3>Not real, on purpose</h3><p style="margin:0">Bank data is a made-up sample (as of now). Pay opens a mock UPI app screen; the real product hands the payment to your installed app and never sees your PIN.</p></div>
+</div>
+
+<div class="phone" id="phone">
+<div class="top"><span class="brand">Runway</span><span class="asof" id="asof"></span></div>
+<div class="screen" id="screen"></div>
+<div class="nav" id="nav"></div>
+</div>
+
+<script>
+const INR=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const S={pay:75000,planned:32000,goalNeed:15000,days:17,spent:14600,usual:1100,behind:true,tab:'today',paused:false,linked:true,
+ saved:0,log:[],notHelpful:0,goaSaved:6200,check:null,toast:''};
+const CATS={Food:{opt:1,usual:350},Shopping:{opt:1,usual:1200},Travel:{opt:1,usual:180},Groceries:{opt:0,usual:600},'Rent & bills':{opt:0,usual:0,planned:1}};
+const QRS=[{p:'Swiggy',c:'Food',a:640},{p:'Zara',c:'Shopping',a:2400},{p:'Ola',c:'Travel',a:260},{p:'Blinkit',c:'Groceries',a:480},{p:'Landlord (rent)',c:'Rent & bills',a:18000},{p:'Zomato',c:'Food',a:1100}];
+const APPS=[['PhonePe','#5f259f','Pe'],['Google Pay','#1a73e8','G'],['Paytm','#00b9f1','Pt'],['BHIM','#0b6e4f','B']];
+const lg=(n)=>{const a=APPS.find(x=>x[0]===n);return `<span class="lg" style="background:${a[1]}">${a[2]}</span>`};
+let app='PhonePe';
+const avail=()=>S.pay-S.planned-S.goalNeed-S.spent;
+const daily=()=>Math.max(0,Math.floor(avail()/S.days/10)*10);
+const runway=()=>Math.max(0,avail())/S.usual;
+const $=id=>document.getElementById(id);
+function suggest(x){
+ const left=daily();
+ const cat=CATS[x.c];
+ if(cat.planned) return {k:'Go ahead',cls:'t',why:'Planned payment. It is already in your plan.',left:left};
+ const after=left-x.a;
+ if(cat.opt&&after<0&&S.days<=3) return {k:'Wait',cls:'a',why:`Over today's budget and payday is in ${S.days} day${S.days>1?'s':''}.`,left:after};
+ if(cat.opt&&S.behind&&(after<0||x.a>left/2)) return {k:'Consider skipping',cls:'c',why:`Goa needs ₹4,200 in 9 days. This is ${INR(x.a)} of ${INR(Math.max(0,left))} left today.`,left:after};
+ if(cat.usual&&x.a>1.5*cat.usual) return {k:'Pay less',cls:'a',why:`You usually spend about ${INR(cat.usual)} on ${x.c}. This is ${(x.a/cat.usual).toFixed(1)}× that.`,left:after};
+ return {k:'Go ahead',cls:'t',why:after>=0?`Within today's budget. ${INR(after)} left after this.`:'Not a goal risk right now.',left:after};
+}
+function head(t,sub){return `<p class="eyebrow">${t}</p>`+(sub||'')}
+function render(){
+ $('vd').textContent=S.days;$('vs').textContent=INR(S.spent);$('vu').textContent=INR(S.usual);
+ $('days').value=S.days;$('spent').value=S.spent;$('usual').value=S.usual;$('behind').checked=S.behind;
+ $('asof').textContent='Bank data as of '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+ const tabs=[['today','Today'],['check','Check'],['goals','Goals'],['week','Week'],['privacy','Privacy']];
+ $('nav').innerHTML=tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+ const el=$('screen');
+ el.innerHTML=({today,check:checkScreen,goals,week,privacy})[S.tab]();
+ if(S.toast){const t=document.createElement('div');t.className='toast';t.textContent=S.toast;$('phone').appendChild(t);setTimeout(()=>{t.remove()},2600);S.toast=''}
+}
+function go(t){S.tab=t;S.check=null;S.win=null;render()}
+function today(){
+ if(S.paused) return head('Paused')+`<h2>Runway is paused</h2><p class="t m">No cards or numbers while paused. Your data stays as it was.</p><button class="btn a" onclick="S.paused=false;render()">Resume</button>`;
+ const r=runway(),short=S.days-r,pct=Math.min(100,r/S.days*100);
+ const need=avail()<0;
+ return head('Today',`<p class="big" style="font-size:84px;margin-top:6px">${INR(daily())}</p><p class="t m">to spend today, after rent, bills and goals</p>`)+
+ `<div class="card"><div class="row"><b class="disp" style="font-size:22px">${r.toFixed(0)} days of money</b><span class="chip ${short>0.5?'c':'t'}">${short>0.5?Math.ceil(short)+' days short':'Reaches payday'}</span></div>
+ <div class="bar"><i style="width:${pct}%"></i></div>
+ <div class="row t m" style="margin-top:8px"><span>at your usual ${INR(S.usual)}/day</span><span>Payday in ${S.days} days</span></div></div>`+
+ (need?`<div class="card" style="background:var(--coral)"><b>Goals do not fit this month.</b><p class="t">Your pay, plan and goals leave a ${INR(-avail())} shortfall. Extend a goal date or lower an amount.</p></div>`:'')+
+ (S.saved>0?`<div class="card" style="background:var(--teal)"><div class="row"><div><p class="eyebrow" style="color:#10141A">Saved by skipping</p><p class="big" style="font-size:44px;margin-top:4px">${INR(S.saved)}</p></div><span class="chip">${(S.saved/(15000/30)).toFixed(1)} days closer to Goa</span></div></div>`:`<div class="card ln" style="background:transparent;border:2px dashed var(--sand)"><p class="t"><b>Skip a payment and it shows up here as money saved.</b></p></div>`)+
+ `<button class="btn a" onclick="go('check')">Check a payment</button>
+ <p class="lab" style="margin-top:20px">Recent payments</p>`+
+ (S.log.length?S.log.slice(0,5).map(l=>`<div class="li"><span>${l.p}<br><span class="m" style="font-size:12px">${l.s}</span></span><b>${INR(l.a)}</b></div>`).join(''):`<div class="li"><span>Nothing yet. Start from Check.</span><span></span></div>`);
+}
+function checkScreen(){
+ if(S.paused) return head('Check')+`<p class="t m">Runway is paused. Resume it on Today.</p>`;
+ if(S.win) return winScreen();
+ if(S.check) return card();
+ return head('Check a payment')+`<h2>Scan, then pay as usual</h2>
+ <div class="scan" onclick="scan()"><b></b>Tap to scan a UPI QR (sample)</div>
+ <p class="lab">Or pick a sample QR</p><div class="qrs">${QRS.map((q,i)=>`<button class="qr" onclick="pick(${i})">${q.p} · ${INR(q.a)}</button>`).join('')}</div>
+ <p class="lab">Or enter it yourself</p>
+ <input class="f" id="mp" placeholder="Paying to (e.g. Chai point)"><input class="f" id="ma" type="number" placeholder="Amount in ₹">
+ <select class="f" id="mc">${Object.keys(CATS).map(c=>`<option>${c}</option>`).join('')}</select>
+ <button class="btn" onclick="manual()">Check it</button>`;
+}
+function winScreen(){
+ const w=S.win,before=S.goaSaved+S.saved-w.a,after=S.goaSaved+S.saved,T=15000;
+ const days=(w.a/(T/30)).toFixed(1);
+ return head('Nice one')+`<div class="win"><p class="eyebrow" style="color:#10141A">You just saved</p><p class="big" style="font-size:84px;margin-top:6px">${INR(w.a)}</p><p class="t" style="margin-top:6px">by skipping ${w.p}. It stays in your bank and moves your goal.</p></div>
+ <div class="card"><div class="row"><b>Goa trip</b><span class="t m">${INR(after)} of ${INR(T)}</span></div><div class="bar"><i style="width:${before/T*100}%;" id="gw"></i></div><p class="t" style="margin-top:8px"><b>${days} days closer</b> to Goa. Total saved by skipping: <b>${INR(S.saved)}</b></p></div>
+ <button class="btn a" onclick="S.win=null;S.tab='today';render()">See today</button><button class="btn o" onclick="S.win=null;render()">Check another</button>`+
+ `<img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" width="1" height="1" onload="setTimeout(()=>{var g=document.getElementById('gw');if(g)g.style.width='${after/T*100}%'},60)">`;
+}
+function scan(){pick(Math.floor(Math.random()*QRS.length))}
+function pick(i){S.check={...QRS[i],step:'card'};render()}
+function manual(){const a=+$('ma').value;if(!a||a<=0){S.toast='Enter an amount first';render();return}S.check={p:$('mp').value||'Merchant',c:$('mc').value,a,step:'card'};render()}
+function card(){
+ const x=S.check;
+ if(x.step==='upi') return upi(x);
+ const s=suggest(x);x.s=s;
+ return head('Before you pay',`<p class="big" style="font-size:72px;margin-top:6px">${INR(x.a)}</p><p class="t m">${x.p} · ${x.c}</p>`)+
+ `<p style="margin-top:14px"><span class="chip ${s.cls}">${s.k}</span></p>
+ <p class="t" style="margin-top:10px;font-size:16px">${s.why}</p>
+ <div class="card"><div class="row t"><span>Today's budget</span><b>${INR(daily())}</b></div><div class="row t" style="margin-top:6px"><span>After this payment</span><b>${INR(s.left)}</b></div><div class="row t" style="margin-top:6px"><span>Money lasts</span><b>${Math.max(0,(avail()-x.a)/S.usual).toFixed(0)} days (was ${runway().toFixed(0)})</b></div></div>
+ <p class="lab">Pay with</p><div class="qrs">${APPS.map(([n])=>`<button class="qr app" style="${app===n?'border-color:#10141A;font-weight:700':''}" onclick="app='${n}';render()">${lg(n)}${n}</button>`).join('')}</div>
+ <button class="btn" onclick="S.check.step='upi';render()">Pay with ${app}</button>
+ <button class="btn o" onclick="skip()">Skip this payment</button>
+ <p style="margin-top:12px"><a href="#" class="t m" onclick="S.notHelpful++;S.toast='Noted. Rules will adjust.';render();return false">Not helpful</a></p>`;
+}
+function upi(x){
+ const col=APPS.find(a=>a[0]===app)[1];
+ return `<div class="upi" style="background:${col}"><p style="opacity:.9;font-size:14px;font-weight:700"><span class="lg" style="background:#fff;color:${col}">${APPS.find(a=>a[0]===app)[2]}</span>${app} (mock). Runway handed this over.</p><p class="big" style="font-size:56px;margin-top:30px">${INR(x.a)}</p><p style="margin-top:8px">Paying ${x.p}</p>
+ <p style="margin-top:30px;opacity:.85;font-size:14px;line-height:1.5">In the real product this is your own installed app, already filled in. You enter your UPI PIN here. Runway never sees it.</p>
+ <div style="margin-top:auto"><button class="btn" style="background:#fff;color:#10141A" onclick="paid()">Enter PIN and pay</button><button class="btn o" style="color:#fff;border-color:#fff" onclick="S.check.step='card';render()">Back to Runway</button></div></div>`;
+}
+function paid(){const x=S.check;S.spent+=CATS[x.c].planned?0:x.a;if(CATS[x.c].planned)S.planned=S.planned;S.log.unshift({p:x.p,a:x.a,s:'Paid via '+app+' · '+x.s.k});S.toast=`Paid ${INR(x.a)}. Logged at once.`;S.check=null;S.tab='today';render()}
+function skip(){const x=S.check;S.saved+=x.a;S.log.unshift({p:x.p,a:x.a,s:'Skipped · saved'});S.win={a:x.a,p:x.p};S.check=null;S.tab='check';render()}
+function goals(){
+ const g1=S.goaSaved+S.saved,t1=15000,g2=22000,t2=150000;
+ return head('Goals')+`<h2>Goals that feed your daily number</h2>
+ <div class="card"><div class="row"><b>Goa trip</b><span class="t m">by 31 Mar 2027</span></div><div class="bar"><i style="width:${g1/t1*100}%"></i></div><div class="row t m" style="margin-top:6px"><span>${INR(g1)} of ${INR(t1)}</span><span>${S.saved>0?'+'+INR(S.saved)+' from skipping':S.behind?'Behind: needs ₹4,200 in 9 days':'On track'}</span></div></div>
+ <div class="card"><div class="row"><b>Emergency fund</b><span class="t m">by Dec 2027</span></div><div class="bar"><i style="width:${g2/t2*100}%"></i></div><div class="row t m" style="margin-top:6px"><span>${INR(g2)} of ${INR(t2)}</span><span>${INR((t2-g2)/12)}/month</span></div></div>
+ <div class="card"><b>Monthly goal needs</b><p class="t">${INR(S.goalNeed)} a month is set aside before your daily number. Change it with the demo controls, or:</p>
+ <div class="qrs"><button class="qr" onclick="S.goalNeed=Math.max(0,S.goalNeed-1000);render()">− ₹1,000</button><button class="qr" onclick="S.goalNeed+=1000;render()">+ ₹1,000</button></div></div>
+ <p class="t m" style="margin-top:12px">Runway only tracks goals. The money stays in your bank.</p>`;
+}
+function week(){
+ const n=S.log.length,sk=S.log.filter(l=>l.s.startsWith('Skipped')).length;
+ return head('This week')+`<p class="big" style="font-size:72px;margin-top:6px">${INR(S.saved)}</p><p class="t m">counted as saved by skipping</p>
+ <div class="card"><div class="row t"><span>Payments checked</span><b>${n}</b></div><div class="row t" style="margin-top:6px"><span>Skipped</span><b>${sk}</b></div><div class="row t" style="margin-top:6px"><span>“Not helpful” taps</span><b>${S.notHelpful}</b></div></div>
+ <p class="lab">Tips for next week</p>
+ <div class="card"><p class="t"><b>Food delivery</b> is your biggest optional category. Two fewer orders would add about ₹1,200 to Goa.</p></div>
+ <div class="card"><p class="t"><b>Payday is in ${S.days} days.</b> Your usual pace reaches ${runway().toFixed(0)} of them.</p></div>
+ <p class="t m" style="margin-top:12px">The recap also covers payments you made without checking in Runway.</p>`;
+}
+function privacy(){
+ return head('Privacy and control')+`<h2>Your data, your call</h2>
+ <div class="sw"><span>Bank linked through Account Aggregator</span><input type="checkbox" ${S.linked?'checked':''} onchange="S.linked=this.checked;S.toast=S.linked?'Bank re-linked.':'Bank access revoked. Numbers use what you entered.';render()"></div>
+ <div class="sw"><span>Pause Runway</span><input type="checkbox" ${S.paused?'checked':''} onchange="S.paused=this.checked;render()"></div>
+ <button class="btn o" onclick="exp()">Export my data</button>
+ <button class="btn o" onclick="if(S.confirmDel){reset(true)}else{S.confirmDel=1;S.toast='Tap again to delete everything.';render()}">Delete my data</button>
+ <div class="card"><b>Runway never</b><p class="t">sees your UPI PIN, OTP or banking password, holds or moves money, or starts a payment. It does not sell data or show ads.</p></div>`;
+}
+function exp(){const t=JSON.stringify({plan:{pay:S.pay,planned:S.planned,goalNeed:S.goalNeed},payments:S.log},null,2);
+ try{navigator.clipboard.writeText(t);S.toast='Export copied to clipboard.'}catch(e){S.toast='Export ready (copy blocked here).'}render()}
+function reset(full){Object.assign(S,{days:30,spent:0,saved:0,log:[],notHelpful:0,tab:'today',check:null,confirmDel:0,toast:full?'Everything deleted.':''});render()}
+$('days').oninput=e=>{S.days=+e.target.value;render()};
+$('spent').oninput=e=>{S.spent=+e.target.value;render()};
+$('usual').oninput=e=>{S.usual=+e.target.value;render()};
+$('behind').onchange=e=>{S.behind=e.target.checked;render()};
+$('p1').onclick=()=>{Object.assign(S,{days:30,spent:0,usual:1100,behind:true,goalNeed:15000});render()};
+$('p2').onclick=()=>{Object.assign(S,{days:2,spent:26800,usual:1100,behind:true});render()};
+render();
+</script></body></html>
